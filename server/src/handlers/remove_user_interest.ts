@@ -1,6 +1,18 @@
+import { db } from '../db';
+import { userInterestsTable } from '../db/schema';
+import { eq } from 'drizzle-orm';
+
 export async function removeUserInterest(interestId: number): Promise<boolean> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is removing an interest from a user's profile.
-    // Should return true if interest was successfully deleted, false otherwise.
-    return Promise.resolve(true);
+  try {
+    // Delete the interest record by ID
+    const result = await db.delete(userInterestsTable)
+      .where(eq(userInterestsTable.id, interestId))
+      .execute();
+
+    // Check if any rows were affected (deleted)
+    return (result.rowCount ?? 0) > 0;
+  } catch (error) {
+    console.error('Interest removal failed:', error);
+    throw error;
+  }
 }

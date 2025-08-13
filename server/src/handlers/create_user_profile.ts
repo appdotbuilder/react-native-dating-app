@@ -1,11 +1,12 @@
+import { db } from '../db';
+import { userProfilesTable } from '../db/schema';
 import { type CreateUserProfileInput, type UserProfile } from '../schema';
 
 export async function createUserProfile(input: CreateUserProfileInput): Promise<UserProfile> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is creating a new user profile and persisting it in the database.
-    // Should validate email uniqueness and create the profile with default values.
-    return Promise.resolve({
-        id: 0, // Placeholder ID
+  try {
+    // Insert user profile record
+    const result = await db.insert(userProfilesTable)
+      .values({
         email: input.email,
         name: input.name,
         age: input.age,
@@ -16,7 +17,15 @@ export async function createUserProfile(input: CreateUserProfileInput): Promise<
         location_lng: input.location_lng,
         city: input.city,
         is_active: true, // Default to active
-        created_at: new Date(),
-        updated_at: new Date()
-    } as UserProfile);
+        updated_at: new Date() // Set updated_at to current time
+      })
+      .returning()
+      .execute();
+
+    // Return the created user profile
+    return result[0];
+  } catch (error) {
+    console.error('User profile creation failed:', error);
+    throw error;
+  }
 }
